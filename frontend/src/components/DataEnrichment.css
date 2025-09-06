@@ -1,0 +1,482 @@
+.data-enrichment {
+  min-height: 100vh;
+  background-color: #f9fafb;
+}
+
+.data-enrichment .animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Real-time indicator */
+.data-enrichment .real-time-indicator {
+  position: relative;
+}
+
+.data-enrichment .real-time-indicator::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  background-color: #10b981;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+/* Quick enrichment section */
+.data-enrichment .quick-enrichment {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.data-enrichment .quick-enrichment .enrichment-content {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.data-enrichment .quick-enrichment input,
+.data-enrichment .quick-enrichment select {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.data-enrichment .quick-enrichment input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.data-enrichment .quick-enrichment input:focus,
+.data-enrichment .quick-enrichment select:focus {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+  outline: none;
+}
+
+/* Risk level indicators */
+.data-enrichment .risk-high {
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+
+.data-enrichment .risk-medium {
+  background-color: #fffbeb;
+  color: #d97706;
+}
+
+.data-enrichment .risk-low {
+  background-color: #f0fdf4;
+  color: #16a34a;
+}
+
+.data-enrichment .risk-unknown {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+/* Data type icons */
+.data-enrichment .data-type-ip {
+  color: #3b82f6;
+}
+
+.data-enrichment .data-type-domain {
+  color: #10b981;
+}
+
+.data-enrichment .data-type-file_hash {
+  color: #8b5cf6;
+}
+
+.data-enrichment .data-type-comprehensive {
+  color: #f59e0b;
+}
+
+/* Enrichment history items */
+.data-enrichment .enrichment-item {
+  transition: all 0.2s ease-in-out;
+  border-left: 4px solid transparent;
+}
+
+.data-enrichment .enrichment-item:hover {
+  background-color: #f8fafc;
+  border-left-color: #3b82f6;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.data-enrichment .enrichment-item.risk-high {
+  border-left-color: #ef4444;
+}
+
+.data-enrichment .enrichment-item.risk-medium {
+  border-left-color: #f59e0b;
+}
+
+.data-enrichment .enrichment-item.risk-low {
+  border-left-color: #10b981;
+}
+
+.data-enrichment .enrichment-item.risk-unknown {
+  border-left-color: #6b7280;
+}
+
+/* Threat feed cards */
+.data-enrichment .threat-feed-card {
+  transition: all 0.2s ease-in-out;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.data-enrichment .threat-feed-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  border-color: #3b82f6;
+}
+
+.data-enrichment .threat-feed-card.active {
+  border-color: #10b981;
+  background-color: #f0fdf4;
+}
+
+.data-enrichment .threat-feed-card.inactive {
+  border-color: #6b7280;
+  background-color: #f9fafb;
+}
+
+/* Stats cards */
+.data-enrichment .stats-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease-in-out;
+  position: relative;
+  overflow: hidden;
+}
+
+.data-enrichment .stats-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+}
+
+.data-enrichment .stats-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Chart containers */
+.data-enrichment .chart-container {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.data-enrichment .chart-container:hover {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Modal animations */
+.data-enrichment .modal-overlay {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.data-enrichment .modal-content {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Loading states */
+.data-enrichment .loading-skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .data-enrichment .grid-cols-1 {
+    grid-template-columns: 1fr;
+  }
+  
+  .data-enrichment .grid-cols-2 {
+    grid-template-columns: 1fr;
+  }
+  
+  .data-enrichment .grid-cols-3 {
+    grid-template-columns: 1fr;
+  }
+  
+  .data-enrichment .grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Custom scrollbar */
+.data-enrichment ::-webkit-scrollbar {
+  width: 6px;
+}
+
+.data-enrichment ::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.data-enrichment ::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.data-enrichment ::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Focus states */
+.data-enrichment input:focus,
+.data-enrichment select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Button hover effects */
+.data-enrichment button {
+  transition: all 0.2s ease-in-out;
+}
+
+.data-enrichment button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Animation for new items */
+.data-enrichment .new-item {
+  animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Icon animations */
+.data-enrichment .icon-spin {
+  animation: spin 1s linear infinite;
+}
+
+.data-enrichment .icon-bounce {
+  animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+  0%, 20%, 53%, 80%, 100% {
+    transform: translate3d(0,0,0);
+  }
+  40%, 43% {
+    transform: translate3d(0, -8px, 0);
+  }
+  70% {
+    transform: translate3d(0, -4px, 0);
+  }
+  90% {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+/* Risk score indicators */
+.data-enrichment .risk-score {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.data-enrichment .risk-score.high {
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+
+.data-enrichment .risk-score.medium {
+  background-color: #fffbeb;
+  color: #d97706;
+}
+
+.data-enrichment .risk-score.low {
+  background-color: #f0fdf4;
+  color: #16a34a;
+}
+
+.data-enrichment .risk-score.unknown {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+/* Confidence indicators */
+.data-enrichment .confidence-bar {
+  width: 100%;
+  height: 8px;
+  background-color: #e5e7eb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.data-enrichment .confidence-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+  border-radius: 4px;
+  transition: width 0.3s ease-in-out;
+}
+
+/* Threat indicator cards */
+.data-enrichment .threat-indicator {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0.75rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.data-enrichment .threat-indicator:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.data-enrichment .threat-indicator.high-risk {
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+
+.data-enrichment .threat-indicator.medium-risk {
+  border-color: #fed7aa;
+  background-color: #fffbeb;
+}
+
+.data-enrichment .threat-indicator.low-risk {
+  border-color: #bbf7d0;
+  background-color: #f0fdf4;
+}
+
+/* Search input */
+.data-enrichment .search-input {
+  position: relative;
+}
+
+.data-enrichment .search-input .search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  width: 1rem;
+  height: 1rem;
+}
+
+.data-enrichment .search-input input {
+  padding-left: 2.5rem;
+}
+
+/* Filter section */
+.data-enrichment .filter-section {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Empty state */
+.data-enrichment .empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #6b7280;
+}
+
+.data-enrichment .empty-state .empty-icon {
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto 1rem;
+  color: #d1d5db;
+}
+
+.data-enrichment .empty-state .empty-title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.5rem;
+}
+
+.data-enrichment .empty-state .empty-description {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 1.5rem;
+}

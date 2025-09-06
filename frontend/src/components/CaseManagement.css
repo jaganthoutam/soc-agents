@@ -1,0 +1,272 @@
+.case-management {
+  min-height: 100vh;
+  background-color: #f9fafb;
+}
+
+.case-management .animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.case-management .hover\:bg-gray-50:hover {
+  background-color: #f9fafb;
+}
+
+.case-management .hover\:bg-blue-700:hover {
+  background-color: #1d4ed8;
+}
+
+.case-management .hover\:bg-gray-50:hover {
+  background-color: #f9fafb;
+}
+
+.case-management .hover\:text-gray-600:hover {
+  color: #4b5563;
+}
+
+/* Custom scrollbar */
+.case-management ::-webkit-scrollbar {
+  width: 6px;
+}
+
+.case-management ::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.case-management ::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.case-management ::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Severity and status badges */
+.case-management .bg-red-100 {
+  background-color: #fee2e2;
+}
+
+.case-management .text-red-800 {
+  color: #991b1b;
+}
+
+.case-management .bg-orange-100 {
+  background-color: #fed7aa;
+}
+
+.case-management .text-orange-800 {
+  color: #9a3412;
+}
+
+.case-management .bg-yellow-100 {
+  background-color: #fef3c7;
+}
+
+.case-management .text-yellow-800 {
+  color: #92400e;
+}
+
+.case-management .bg-green-100 {
+  background-color: #dcfce7;
+}
+
+.case-management .text-green-800 {
+  color: #166534;
+}
+
+.case-management .bg-blue-100 {
+  background-color: #dbeafe;
+}
+
+.case-management .text-blue-800 {
+  color: #1e40af;
+}
+
+.case-management .bg-gray-100 {
+  background-color: #f3f4f6;
+}
+
+.case-management .text-gray-800 {
+  color: #1f2937;
+}
+
+/* Modal animations */
+.case-management .fixed {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.case-management .bg-white {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .case-management .flex {
+    flex-direction: column;
+  }
+  
+  .case-management .w-1\/4 {
+    width: 100%;
+  }
+  
+  .case-management .grid-cols-2 {
+    grid-template-columns: 1fr;
+  }
+  
+  .case-management .max-w-4xl {
+    max-width: 95%;
+  }
+}
+
+/* Focus states */
+.case-management input:focus,
+.case-management select:focus,
+.case-management textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Button hover effects */
+.case-management button {
+  transition: all 0.2s ease-in-out;
+}
+
+.case-management button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Loading states */
+.case-management .loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Error states */
+.case-management .error {
+  border-color: #ef4444;
+  background-color: #fef2f2;
+}
+
+.case-management .error-message {
+  color: #ef4444;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+/* Success states */
+.case-management .success {
+  border-color: #10b981;
+  background-color: #f0fdf4;
+}
+
+/* Card hover effects */
+.case-management .hover\:bg-gray-50:hover {
+  background-color: #f9fafb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Timeline styles */
+.case-management .timeline-item {
+  position: relative;
+  padding-left: 2rem;
+  margin-bottom: 1rem;
+}
+
+.case-management .timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: #3b82f6;
+}
+
+.case-management .timeline-item::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  top: 1rem;
+  width: 2px;
+  height: calc(100% + 0.5rem);
+  background-color: #e5e7eb;
+}
+
+.case-management .timeline-item:last-child::after {
+  display: none;
+}
+
+/* Status indicators */
+.case-management .status-indicator {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Priority indicators */
+.case-management .priority-high {
+  border-left: 4px solid #ef4444;
+}
+
+.case-management .priority-medium {
+  border-left: 4px solid #f59e0b;
+}
+
+.case-management .priority-low {
+  border-left: 4px solid #10b981;
+}
+
+/* Animation for new items */
+.case-management .new-item {
+  animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

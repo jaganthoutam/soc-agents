@@ -1,0 +1,346 @@
+version: '3.8'
+
+services:
+  # Message Queue
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "9101:9101"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_JMX_PORT: 9101
+      KAFKA_JMX_HOSTNAME: localhost
+
+  # Analytics Database
+  clickhouse:
+    image: clickhouse/clickhouse-server:23.8
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    environment:
+      CLICKHOUSE_DB: socs_analytics
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ""
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./data-plane/analytics/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # Operational Database
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: socs_platform
+      POSTGRES_USER: socs_user
+      POSTGRES_PASSWORD: socs_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Redis for Caching
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
+  # Control Plane Services
+  api-gateway:
+    build:
+      context: .
+      dockerfile: control-plane/api-gateway/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://socs_user:socs_password@postgres:5432/socs_platform
+      - REDIS_URL=redis://redis:6379
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - CLICKHOUSE_URL=clickhouse://clickhouse:8123/socs_analytics
+    depends_on:
+      - postgres
+      - redis
+      - kafka
+      - clickhouse
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: control-plane/auth-service/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      - DATABASE_URL=postgresql://socs_user:socs_password@postgres:5432/socs_platform
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET_KEY=your-secret-key-change-in-production
+    depends_on:
+      - postgres
+      - redis
+    command: uvicorn main:app --host 0.0.0.0 --port 8001 --reload
+
+  orchestration:
+    build:
+      context: .
+      dockerfile: control-plane/orchestration/Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      - DATABASE_URL=postgresql://socs_user:socs_password@postgres:5432/socs_platform
+      - REDIS_URL=redis://redis:6379
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    depends_on:
+      - postgres
+      - redis
+      - kafka
+    command: uvicorn main:app --host 0.0.0.0 --port 8002 --reload
+
+  ai-agents:
+    build:
+      context: .
+      dockerfile: control-plane/ai-agents/Dockerfile
+    ports:
+      - "8003:8003"
+    environment:
+      - DATABASE_URL=postgresql://socs_user:socs_password@postgres:5432/socs_platform
+      - REDIS_URL=redis://redis:6379
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    depends_on:
+      - postgres
+      - redis
+    command: uvicorn main:app --host 0.0.0.0 --port 8003 --reload
+
+  case-management:
+    build:
+      context: .
+      dockerfile: control-plane/case-management/Dockerfile
+    ports:
+      - "8004:8004"
+    environment:
+      - DATABASE_URL=postgresql://socs_user:socs_password@postgres:5432/socs_platform
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    command: uvicorn main:app --host 0.0.0.0 --port 8004 --reload
+
+  compliance:
+    build:
+      context: .
+      dockerfile: control-plane/compliance/Dockerfile
+    ports:
+      - "8009:8009"
+    environment:
+      - DATABASE_URL=postgresql://socs_user:socs_password@postgres:5432/socs_platform
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    command: uvicorn main:app --host 0.0.0.0 --port 8009 --reload
+
+  rbac:
+    build:
+      context: .
+      dockerfile: control-plane/rbac/Dockerfile
+    ports:
+      - "8010:8010"
+    environment:
+      - DATABASE_URL=postgresql://socs_user:socs_password@postgres:5432/socs_platform
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    command: uvicorn main:app --host 0.0.0.0 --port 8010 --reload
+
+  # Data Enrichment Services
+  enrichment:
+    build:
+      context: .
+      dockerfile: data-plane/enrichment/Dockerfile
+    ports:
+      - "8011:8011"
+    environment:
+      - VIRUSTOTAL_API_KEY=${VIRUSTOTAL_API_KEY}
+      - VIRUSTOTAL_BASE_URL=${VIRUSTOTAL_BASE_URL}
+      - CROWDSTRIKE_CLIENT_ID=${CROWDSTRIKE_CLIENT_ID}
+      - CROWDSTRIKE_CLIENT_SECRET=${CROWDSTRIKE_CLIENT_SECRET}
+      - CROWDSTRIKE_BASE_URL=${CROWDSTRIKE_BASE_URL}
+      - CROWDSTRIKE_REGION=${CROWDSTRIKE_REGION}
+    depends_on:
+      - virustotal-connector
+      - crowdstrike-connector
+    command: uvicorn main:app --host 0.0.0.0 --port 8011 --reload
+
+  # Additional Services
+  notifications:
+    build:
+      context: .
+      dockerfile: control-plane/notifications/Dockerfile
+    ports:
+      - "8012:8012"
+    environment:
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
+    command: uvicorn main:app --host 0.0.0.0 --port 8012 --reload
+
+  analytics:
+    build:
+      context: .
+      dockerfile: control-plane/analytics/Dockerfile
+    ports:
+      - "8013:8013"
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - CLICKHOUSE_HOST=clickhouse
+      - CLICKHOUSE_PORT=9000
+    depends_on:
+      - redis
+      - clickhouse
+    command: uvicorn main:app --host 0.0.0.0 --port 8013 --reload
+
+  file-upload:
+    build:
+      context: .
+      dockerfile: control-plane/file-upload/Dockerfile
+    ports:
+      - "8014:8014"
+    environment:
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
+    volumes:
+      - ./uploads:/app/uploads
+    command: uvicorn main:app --host 0.0.0.0 --port 8014 --reload
+
+  # Data Plane Services
+  ingestion:
+    build:
+      context: .
+      dockerfile: data-plane/ingestion/Dockerfile
+    ports:
+      - "8005:8005"
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - CLICKHOUSE_URL=clickhouse://clickhouse:8123/socs_analytics
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - kafka
+      - clickhouse
+      - redis
+    command: uvicorn main:app --host 0.0.0.0 --port 8005 --reload
+
+  # Connector Services
+  crowdstrike-connector:
+    build:
+      context: .
+      dockerfile: data-plane/connectors/crowdstrike/Dockerfile
+    ports:
+      - "8006:8006"
+    environment:
+      - CROWDSTRIKE_CLIENT_ID=${CROWDSTRIKE_CLIENT_ID}
+      - CROWDSTRIKE_CLIENT_SECRET=${CROWDSTRIKE_CLIENT_SECRET}
+      - CROWDSTRIKE_BASE_URL=${CROWDSTRIKE_BASE_URL}
+      - CROWDSTRIKE_REGION=${CROWDSTRIKE_REGION}
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+    depends_on:
+      - kafka
+    command: uvicorn main:app --host 0.0.0.0 --port 8006 --reload
+
+  slack-connector:
+    build:
+      context: .
+      dockerfile: data-plane/connectors/slack/Dockerfile
+    ports:
+      - "8007:8007"
+    environment:
+      - SLACK_BOT_TOKEN=${SLACK_BOT_TOKEN}
+      - SLACK_APP_TOKEN=${SLACK_APP_TOKEN}
+      - SLACK_SIGNING_SECRET=${SLACK_SIGNING_SECRET}
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL}
+      - FRONTEND_URL=http://localhost:3000
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+    depends_on:
+      - kafka
+    command: uvicorn main:app --host 0.0.0.0 --port 8007 --reload
+
+  virustotal-connector:
+    build:
+      context: .
+      dockerfile: data-plane/connectors/virustotal/Dockerfile
+    ports:
+      - "8008:8008"
+    environment:
+      - VIRUSTOTAL_API_KEY=${VIRUSTOTAL_API_KEY}
+      - VIRUSTOTAL_BASE_URL=${VIRUSTOTAL_BASE_URL}
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+    depends_on:
+      - kafka
+    command: uvicorn main:app --host 0.0.0.0 --port 8008 --reload
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm start
+
+  # Monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+
+volumes:
+  postgres_data:
+  redis_data:
+  clickhouse_data:
+  prometheus_data:
+  grafana_data:
